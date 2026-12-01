@@ -231,22 +231,27 @@ including in positions with several mates (one puzzle has 11).
 
 ## Puzzle data
 
-There are **212 puzzles**: 62 written by hand for this game (ids 1–62) and 150
-taken from the [Lichess puzzle database](https://database.lichess.org/#puzzles)
-(ids 63–212).
+There are **1,012 puzzles**: 62 written by hand for this game (ids 1–62) and
+950 taken from the [Lichess puzzle database](https://database.lichess.org/#puzzles)
+(ids 63–1012).
 
-**Lichess puzzles (ids 63–212).** The Lichess puzzle database is released under
-CC0 (public domain). The 150 puzzles are real-game positions tagged `mateIn1`.
+**Lichess puzzles (ids 63–1012).** The Lichess puzzle database is released under
+CC0 (public domain). The 950 puzzles are real-game positions tagged `mateIn1`.
 Each has a well-established rating (rating deviation ≤ 85, at least 800 plays,
 popularity ≥ 85), and its first mate is the one Lichess gives. The colour to
 move is the one that mates. Each puzzle has at most two mating moves, and most
-have exactly one. No two come from the same game. They were picked to spread
-evenly across the rating range and across mate patterns: Opera, Pillsbury,
-epaulette, hook, corner, swallow's tail, blind swine, Morphy, dovetail,
-triangle, kill box, Vukovic, Balestra, Arabian, Anastasia, Boden,
-double-bishop, smothered and back-rank mates, plus discovered and double check,
-promotion and underpromotion, two en passant mates and a castling mate. Each
-entry keeps:
+have exactly one. No two come from the same game, and no position appears twice
+(in either orientation). They were picked to spread evenly across the rating
+range, in 25-point steps, and across 32 mate patterns:
+- **Named mates:** Opera, Pillsbury, epaulette, hook, corner, swallow's tail,
+  blind swine, Morphy, dovetail, triangle, kill box, Vukovic, Balestra, Arabian,
+  Anastasia, Boden, double-bishop, smothered and back-rank (each 14–37 times).
+- **Special moves:** discovered and double check, pins, promotion, three
+  underpromotions, six en passant mates and a castling mate.
+- **By mating piece:** plain queen, rook, bishop, knight, pawn and king mates.
+
+They were added in two batches: ids 63–212 first, then 213–1012. Each entry
+keeps:
 
 - `src`: the Lichess puzzle id, so `lichess:32VDZ` is
   `https://lichess.org/training/32VDZ`.
@@ -271,14 +276,20 @@ terms as the rest of it. They include:
   copyright.
 
 During play, each puzzle may be shown with **colours reversed**: the board is
-flipped top to bottom and the colours swapped. This gives 424 positions and
+flipped top to bottom and the colours swapped. This gives 2,024 positions and
 balances White and Black to move. Each run shows every puzzle once (in one of
 its two orientations) before any reversed twin appears.
 
-Difficulty runs from 1 (easy) to 3 (hard): 76 easy, 73 medium, 63 hard. For the
-Lichess puzzles the tier comes from the puzzle rating: easy is below 1000
-(50 puzzles, 502–995), medium is 1000–1399 (50, 1002–1393) and hard is 1400 and
-up (50, 1404–2089). The next
+Difficulty runs from 1 (easy) to 3 (hard): 337 easy, 337 medium and 338 hard.
+For the Lichess puzzles the tier comes from the puzzle rating:
+
+| Tier | Rating | Lichess puzzles | Ratings in the set |
+|---|---|---|---|
+| Easy | below 1000 | 311 | 461–999 |
+| Medium | 1000–1399 | 314 | 1000–1396 |
+| Hard | 1400 and up | 325 | 1400–2397 |
+
+The next
 puzzle is picked so that its difficulty tracks the number solved so far, with a
 little randomness.
 
@@ -305,13 +316,21 @@ size of the set. The checks are:
 - A non-mating legal move in every puzzle is rejected and leaves the position
   unchanged.
 - Illegal moves are reported as illegal.
-- Every mating move in every puzzle is accepted: 480 moves across both
-  orientations, including the 14 puzzles that have more than one mate.
+- Every mating move in every puzzle is accepted: 2,112 moves across both
+  orientations, including the 30 puzzles that have more than one mate.
 - The fast mate search finds exactly the same mates as playing every legal move
-  and asking chess.js whether it mates, in all 424 positions. (The fast search
-  reads the `#` that chess.js puts on mating moves.)
-- There are at least 200 puzzles, ids are unique and each difficulty tier has
-  at least 50.
+  and asking chess.js whether it mates. The fast search reads the `#` that
+  chess.js puts on mating moves. Replaying is about 5× slower, so this check
+  uses a fixed sample of 556 positions:
+  - every hand-written puzzle;
+  - every special-move puzzle;
+  - every 8th Lichess puzzle, in both orientations.
+
+  A move wrongly flagged as mate would still be caught, because every flagged
+  mate in every position is played and checked (above). The whole self-test
+  takes about 7 s on a desktop browser.
+- There are at least 1,000 puzzles, ids are unique and each difficulty tier has
+  at least 300.
 - Every recorded `last` move fits its position in both orientations: the start
   square is empty, and the end square holds a piece of the side that just moved.
 - Special cases: c8=Q and c8=R mate but c8=B does not; f8=N mates but f8=Q does
@@ -331,7 +350,7 @@ size of the set. The checks are:
 Add an entry to the `PUZZLES` array near the top of the script in `index.html`:
 
 ```js
-{ id: 213, fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", difficulty: 1, theme: "back-rank" },
+{ id: 1013, fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", difficulty: 1, theme: "back-rank" },
 ```
 
 - `id`: a unique number.
@@ -411,7 +430,7 @@ Its tests are in `tests/test_server.py`.
   `index.html`, and its licence text is reproduced there.
 - **Chess piece artwork** was drawn for this game as simple SVG shapes. No
   third-party piece set is used.
-- **Puzzles:** ids 1–62 are original to this project. Ids 63–212 are from the
+- **Puzzles:** ids 1–62 are original to this project. Ids 63–1012 are from the
   [Lichess puzzle database](https://database.lichess.org/#puzzles), released
   under CC0. See [Puzzle data](#puzzle-data).
 
